@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ELRS Interceptor — Engineering Journey</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:        #f5f2eb;
+  --paper:     #faf8f3;
+  --ink:       #1c1a14;
+  --ink2:      #4a4740;
+  --ink3:      #8a877e;
+  --rule:      rgba(28,26,20,0.1);
+  --rule2:     rgba(28,26,20,0.06);
+  --red:       #c0392b;
+  --red-bg:    #fdf0ee;
+  --green:     #1a6b3c;
+  --green-bg:  #eef7f2;
+  --amber:     #8a5a00;
+  --amber-bg:  #fdf5e6;
+  --blue:      #1a3a6b;
+  --blue-bg:   #eef2f9;
+  --mono:      'IBM Plex Mono', monospace;
+  --serif:     'Fraunces', Georgia, serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 16px;
+  line-height: 1.8;
+  padding: 0;
+}
+
+/* ── LAYOUT ── */
+.page-wrap {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 4rem 2.5rem 6rem;
+}
+
+/* ── HEADER ── */
+.masthead {
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 2.5rem;
+  margin-bottom: 4rem;
+}
+
+.masthead-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.masthead-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+}
+
+h1.title {
+  font-family: var(--serif);
+  font-size: clamp(32px, 5vw, 52px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-bottom: 1rem;
+}
+
+h1.title em {
+  font-style: italic;
+  font-weight: 300;
+  color: var(--ink2);
+}
+
+.subtitle {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ink3);
+  line-height: 1.6;
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+
+.subtitle span { display: flex; align-items: center; gap: 6px; }
+
+/* ── TOC ── */
+.toc {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  padding: 1.75rem 2rem;
+  margin-bottom: 4rem;
+}
+
+.toc-title {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  margin-bottom: 1rem;
+}
+
+.toc ol {
+  list-style: none;
+  counter-reset: toc;
+}
+
+.toc li {
+  counter-increment: toc;
+  display: flex;
+  align-items: baseline;
+  gap: 0;
+  padding: 4px 0;
+  border-bottom: 1px dashed var(--rule2);
+  font-size: 14px;
+  color: var(--ink2);
+}
+
+.toc li::before {
+  content: counter(toc, decimal-leading-zero);
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink3);
+  min-width: 30px;
+  flex-shrink: 0;
+}
+
+.toc a {
+  color: inherit;
+  text-decoration: none;
+  flex: 1;
+}
+
+.toc a:hover { color: var(--ink); }
+
+.toc .toc-dots {
+  flex: 1;
+  border-bottom: 1px dotted var(--rule);
+  margin: 0 8px;
+  position: relative;
+  top: -3px;
+}
+
+/* ── CHAPTER / SECTION ── */
+.chapter {
+  margin-bottom: 5rem;
+}
+
+.chapter-marker {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  margin-bottom: 0.5rem;
+}
+
+h2.chapter-title {
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+h3.section-title {
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 2.5rem 0 0.75rem;
+}
+
+h4.sub-title {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink2);
+  margin: 1.5rem 0 0.5rem;
+}
+
+p {
+  margin-bottom: 1rem;
+  color: var(--ink2);
+  font-size: 15px;
+}
+
+p strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ── CALLOUT BOXES ── */
+.callout {
+  border-left: 3px solid;
+  padding: 1rem 1.25rem;
+  margin: 1.5rem 0;
+  border-radius: 0 2px 2px 0;
+}
+
+.callout-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+
+.callout p { font-size: 14px; margin-bottom: 0; }
+
+.callout-error   { border-color: var(--red);   background: var(--red-bg); }
+.callout-error   .callout-label { color: var(--red); }
+.callout-correct { border-color: var(--green);  background: var(--green-bg); }
+.callout-correct .callout-label { color: var(--green); }
+.callout-insight { border-color: var(--amber);  background: var(--amber-bg); }
+.callout-insight .callout-label { color: var(--amber); }
+.callout-note    { border-color: var(--blue);   background: var(--blue-bg); }
+.callout-note    .callout-label { color: var(--blue); }
+
+/* ── DIFF BLOCK ── */
+.diff {
+  margin: 1.5rem 0;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  overflow: hidden;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+.diff-header {
+  background: var(--bg);
+  border-bottom: 1px solid var(--rule);
+  padding: 6px 14px;
+  font-size: 11px;
+  color: var(--ink3);
+  letter-spacing: 0.05em;
+}
+
+.diff-line {
+  padding: 2px 14px;
+  display: flex;
+  gap: 12px;
+}
+
+.diff-line.removed { background: #fdf0ee; color: var(--red); }
+.diff-line.added   { background: #eef7f2; color: var(--green); }
+.diff-line.context { background: var(--paper); color: var(--ink3); }
+
+.diff-sign { min-width: 12px; font-weight: 600; }
+
+/* ── CODE ── */
+pre.code-block {
+  background: var(--ink);
+  color: #c9d1d9;
+  border-radius: 2px;
+  padding: 1.25rem 1.5rem;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.7;
+  overflow-x: auto;
+  margin: 1rem 0 1.5rem;
+}
+
+code {
+  font-family: var(--mono);
+  font-size: 13px;
+  background: rgba(28,26,20,0.07);
+  padding: 1px 5px;
+  border-radius: 2px;
+  color: var(--ink);
+}
+
+pre.code-block code { background: none; padding: 0; color: inherit; font-size: inherit; }
+
+.kw  { color: #ff7b72; }
+.str { color: #a5d6ff; }
+.num { color: #79c0ff; }
+.cmt { color: #6e7781; font-style: italic; }
+.fn  { color: #d2a8ff; }
+.ty  { color: #ffa657; }
+
+/* ── TABLE ── */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--mono);
+  font-size: 12px;
+  margin: 1rem 0 1.5rem;
+}
+
+.data-table th {
+  text-align: left;
+  padding: 8px 12px;
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 500;
+  letter-spacing: 0.05em;
+}
+
+.data-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink2);
+  vertical-align: top;
+}
+
+.data-table tr:nth-child(even) td { background: var(--paper); }
+.data-table tr:last-child td { border-bottom: none; }
+
+/* ── DECISION RECORD ── */
+.decision {
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  margin: 2rem 0;
+  overflow: hidden;
+}
+
+.decision-header {
+  background: var(--ink);
+  color: var(--bg);
+  padding: 0.75rem 1.25rem;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.decision-body { padding: 1.25rem; background: var(--paper); }
+.decision-body p { font-size: 14px; }
+
+.decision-row {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  gap: 0;
+  border-top: 1px solid var(--rule);
+  padding: 8px 0;
+  font-size: 13px;
+}
+
+.decision-row:first-child { border-top: none; }
+.decision-key { font-family: var(--mono); font-size: 11px; color: var(--ink3); padding-top: 2px; }
+.decision-val { color: var(--ink2); }
+
+/* ── DIVIDER ── */
+.chapter-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 3rem 0;
+  color: var(--ink3);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+
+.chapter-divider::before,
+.chapter-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+}
+
+/* ── FINAL ARCHITECTURE BOX ── */
+.arch-box {
+  background: var(--ink);
+  color: #c9d1d9;
+  border-radius: 2px;
+  padding: 2rem;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.9;
+  margin: 1.5rem 0;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.arch-phase { color: #ffa657; font-weight: 600; }
+.arch-arrow { color: #6e7781; }
+.arch-detail { color: #79c0ff; }
+.arch-note   { color: #6e7781; font-style: italic; }
+
+/* ── CHANGELOG TABLE ── */
+.cl-added   { color: var(--green); font-family: var(--mono); font-size: 11px; }
+.cl-removed { color: var(--red);   font-family: var(--mono); font-size: 11px; text-decoration: line-through; }
+.cl-changed { color: var(--amber); font-family: var(--mono); font-size: 11px; }
+
+/* ── PAGE NUMBER SIMULATION ── */
+.folio {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink3);
+  text-align: right;
+  padding-top: 2rem;
+  border-top: 1px solid var(--rule);
+  margin-top: 5rem;
+  letter-spacing: 0.1em;
+}
+
+/* ── INLINE BADGE ── */
+.badge {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 2px;
+  letter-spacing: 0.05em;
+  vertical-align: middle;
+}
+
+.badge-wrong   { background: var(--red-bg);   color: var(--red); }
+.badge-right   { background: var(--green-bg);  color: var(--green); }
+.badge-partial { background: var(--amber-bg);  color: var(--amber); }
+
+/* ── ANIMATION ── */
+@keyframes fadein {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.masthead { animation: fadein 0.6s ease both; }
+.toc      { animation: fadein 0.6s ease 0.1s both; }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+<!-- ══ MASTHEAD ══════════════════════════════════════════════════════════════ -->
+<div class="masthead">
+  <div class="masthead-label">Engineering Design Record · ELRS Interceptor</div>
+  <h1 class="title">From Problem Statement<br/><em>to Deployable Architecture</em></h1>
+  <div class="subtitle">
+    <span>Protocol: ExpressLRS 900 MHz</span>
+    <span>Hardware: ESP32 + LR1121/SX1262</span>
+    <span>Runtime: FreeRTOS / ESP-IDF</span>
+    <span>Status: 100% complete</span>
+  </div>
+</div>
+
+
+<!-- ══ TABLE OF CONTENTS ═════════════════════════════════════════════════════ -->
+<div class="toc">
+  <div class="toc-title">Contents</div>
+  <ol>
+    <li><a href="#ch1">The Problem Statement</a><span class="toc-dots"></span></li>
+    <li><a href="#ch2">First Principles Decomposition</a><span class="toc-dots"></span></li>
+    <li><a href="#ch3">Initial Architecture (V1)</a><span class="toc-dots"></span></li>
+    <li><a href="#ch4">Risk Identification — The Two Physical Gaps</a><span class="toc-dots"></span></li>
+    <li><a href="#ch5">V2 — DSP Extraction Approach & Its Failure</a><span class="toc-dots"></span></li>
+    <li><a href="#ch6">External Review — Three Corrections</a><span class="toc-dots"></span></li>
+    <li><a href="#ch7">V3 — Reforged Architecture</a><span class="toc-dots"></span></li>
+    <li><a href="#ch8">The Timing Trap — Final 5%</a><span class="toc-dots"></span></li>
+    <li><a href="#ch9">Closing Gaps — Four Missing Pieces</a><span class="toc-dots"></span></li>
+    <li><a href="#ch10">Final Architecture & Decision Record</a><span class="toc-dots"></span></li>
+  </ol>
+</div>
+
+
+<!-- ══ CHAPTER 1 ══════════════════════════════════════════════════════════════ -->
+<div class="chapter" id="ch1">
+  <div class="chapter-marker">Chapter 01</div>
+  <h2 class="chapter-title">The Problem Statement</h2>
+
+  <p>The problem was presented as an interview challenge with six specific constraints that together define a non-trivial RF interception problem:</p>
+
+  <ol style="padding-left: 1.5rem; margin: 1rem 0 1.5rem; color: var(--ink2); font-size: 15px; line-height: 2;">
+    <li>Some drones operate on <strong>LoRa frequency</strong> — long ranging protocol, operates at 915 MHz</li>
+    <li>Two market chipsets: <strong>SX1262</strong> (Semtech, sub-GHz) and <strong>LR1121</strong> (newer, up to 2.4 GHz)</li>
+    <li>Drone protocols in use: <strong>ELRS (ExpressLRS)</strong> and <strong>TBS Crossfire</strong></li>
+    <li>Signals are <strong>unidirectional</strong> — ground station to drone only; drone does not transmit</li>
+    <li>Signal is telemetry-based — the protocol relies on the ground control station</li>
+    <li>Objective: <strong>intercept and decode</strong> these signals to understand active control</li>
+  </ol>
+
+  <div class="callout callout-note">
+    <div class="callout-label">Scope Decision</div>
+    <p>The end goal was clarified early: detect that a drone is being actively controlled, and decode what commands are being sent (throttle, pitch, roll, yaw, modes). Geolocation and fingerprinting were explicitly out of scope.</p>
+  </div>
+
+  <p>The most important clarification made at this stage was about constraint 4. The problem statement says "drone does not communicate anything." This is partially incorrect for ELRS — ELRS is bidirectional, with the drone sending back telemetry (battery, GPS, RSSI, link quality). This distinction mattered later when understanding SYNC packets.</p>
+</div>
+
+
+<!-- ══ CHAPTER 2 ══════════════════════════════════════════════════════════════ -->
+<div class="chapter" id="ch2">
+  <div class="chapter-marker">Chapter 02</div>
+  <h2 class="chapter-title">First Principles Decomposition</h2>
+
+  <h3 class="section-title">LoRa vs LoRaWAN</h3>
+  <p>The first clarification required was distinguishing the modulation from the network protocol. LoRa is <strong>chirp spread spectrum modulation</strong> — the physical layer. LoRaWAN is one network protocol built on top of it. ELRS and Crossfire use raw LoRa modulation, not LoRaWAN. This means no network server, no gateway abstraction, no device addressing in the LoRaWAN sense — just raw RF packets.</p>
+
+  <h3 class="section-title">Why LoRa at 915 MHz Works for Drones</h3>
+  <p>Three properties make LoRa ideal for drone control links:</p>
+
+  <table class="data-table">
+    <tr><th>Property</th><th>Why It Matters for Interception</th></tr>
+    <tr><td>Chirp Spread Spectrum</td><td>Signal sweeps across frequency range — characteristic waterfall signature detectable via SDR</td></tr>
+    <tr><td>Operates below noise floor</td><td>Hard to detect casually, but SDR with sufficient gain can capture it</td></tr>
+    <tr><td>915 MHz diffraction</td><td>Penetrates foliage, bends around terrain — ground station signal reaches far in NLOS scenarios</td></tr>
+  </table>
+
+  <h3 class="section-title">ELRS vs Crossfire — The Strategic Choice</h3>
+  <p>The decision to target ELRS first was driven entirely by one fact: <strong>ELRS is fully open source.</strong> All packet structures, FHSS algorithms, whitening polynomials, and LCG constants are in a public GitHub repository. Crossfire (TBS) is proprietary — it would require RF reverse engineering. ELRS was the correct starting point.</p>
+
+  <table class="data-table">
+    <tr><th>Protocol</th><th>Source</th><th>Packet Structure</th><th>FHSS Algorithm</th></tr>
+    <tr><td>ExpressLRS</td><td>Open source (GitHub)</td><td>Fully documented</td><td>Published LCG constants</td></tr>
+    <tr><td>TBS Crossfire</td><td>Proprietary</td><td>Reverse engineering required</td><td>Unknown</td></tr>
+  </table>
+
+  <h3 class="section-title">The Core Interception Challenge — First Framing</h3>
+  <p>At this stage the problem was framed as:</p>
+
+  <pre class="code-block"><code>Ground TX (controller) ──LoRa──► Drone RX
+                                      │
+                              (minimal uplink)
+
+You are somewhere in the environment.
+You don't know: frequency offset, SF, BW, sync word in use.
+You need to:   detect, capture, decode.</code></pre>
+
+  <p>This framing was directionally correct but incomplete. The FHSS dimension — the drone is hopping across 13+ channels — was not yet understood as the central problem. That gap would surface later.</p>
+</div>
+
+
+<!-- ══ CHAPTER 3 ══════════════════════════════════════════════════════════════ -->
+<div class="chapter" id="ch3">
+  <div class="chapter-marker">Chapter 03</div>
+  <h2 class="chapter-title">Initial Architecture (V1)</h2>
+
+  <p>The first architecture proposed a two-phase approach:</p>
+
+  <div class="arch-box">
+<span class="arch-phase">Phase 1:</span> SDR scan → identify signal, extract SF / BW / frequency
+<span class="arch-arrow">↓</span>
+<span class="arch-phase">Phase 2:</span> LR1121 node → lock onto it, decode continuously, log</div>
+
+  <h3 class="section-title">Supporting Detail</h3>
+  <p>The ELRS RF mode table was correctly identified at this stage:</p>
+
+  <table class="data-table">
+    <tr><th>Mode</th><th>Rate</th><th>SF</th><th>BW</th></tr>
+    <tr><td>F500</td><td>500 Hz</td><td>SF6</td><td>500 kHz</td></tr>
+    <tr><td>F250</td><td>250 Hz</td><td>SF7</td><td>500 kHz</td></tr>
+    <tr><td>F150</td><td>150 Hz</td><td>SF8</td><td>500 kHz</td></tr>
+    <tr><td>F50</td><td>50 Hz</td><td>SF9</td><td>500 kHz</td></tr>
+    <tr><td>F25</td><td>25 Hz</td><td>SF10</td><td>500 kHz</td></tr>
+  </table>
+
+  <p>The packet decode structure was also correctly outlined — 16 RC channels, 11-bit packed, with channel-to-control mapping (CH1=Roll, CH2=Pitch, CH3=Throttle, CH4=Yaw, CH5=Arm).</p>
+
+  <div class="callout callout-insight">
+    <div class="callout-label">What Was Correct in V1</div>
+    <p>BW is always 500 kHz across all ELRS 900 modes. SF varies by packet rate and is detectable from chirp duration. The two-tool approach (SDR for characterization, chip for decode) was architecturally sound.</p>
+  </div>
+
+  <div class="callout callout-error">
+    <div class="callout-label">What Was Missing in V1</div>
+    <p>FHSS was entirely absent. The assumption that the drone sits on a fixed frequency was wrong. The V1 architecture would receive approximately 1 in 13 packets and would be unable to lock on reliably. This was the largest single gap in the initial design.</p>
+  </div>
+</div>
+
+
+<!-- ══ CHAPTER 4 ══════════════════════════════════════════════════════════════ -->
+<div class="chapter" id="ch4">
+  <div class="chapter-marker">Chapter 04</div>
+  <h2 class="chapter-title">Risk Identification — The Two Physical Gaps</h2>
+
+  <p>Two risks were explicitly raised before proceeding to implementation. Both were valid and both required architectural responses.</p>
+
+  <h3 class="section-title">Risk 1: Dynamic Spreading Factor</h3>
+  <p>ELRS adapts its SF dynamically as the drone flies further away, dropping data rate (increasing SF) to maintain link quality. An LR1121 node programmed with the wrong SF sees nothing — the demodulator cannot match the chirp rate and produces no output.</p>
+
+  <div class="callout callout-insight">
+    <div class="callout-label">Key Insight</div>
+    <p>BW is always 500 kHz. Only SF changes. And SF is <em>directly readable from I/Q data</em> without prior knowledge, because SF determines the chirp symbol duration: Symbol Duration = 2^SF / BW. Measure the chirp duration → you know the SF. No brute force required for this parameter.</p>
+  </div>
+
+  <h3 class="section-title">Risk 2: Hardware Sync Word Filter — Silent Discard</h3>
+  <p>The LR1121/SX1262 hardware pipeline has a sync word filter that operates below the firmware level. If the incoming packet's sync word does not match the programmed value, the chip discards the packet silently — no interrupt, no error flag, no indication that anything arrived.</p>
+
+  <pre class="code-block"><code>Raw RF → CSS demodulator → Preamble detected → Sync word check
+                                                      │
+                                          ┌───────────┴───────────┐
+                                       MATCH                   NO MATCH
+                                          │                        │
+                                   packet forwarded         SILENTLY DROPPED
+                                   to firmware              no interrupt, no log</code></pre>
+
+  <p>The concern was: how do you extract the sync word from a signal you haven't yet been able to receive? This led to the DSP extraction approach in V2 — which turned out to be solving the wrong problem.</p>
+</div>
+
+
+<!-- ══ CHAPTER 5 ══════════════════════════════════════════════════════════════ -->
+<div class="chapter" id="ch5">
+  <div class="chapter-marker">Chapter 05</div>
+  <h2 class="chapter-title">V2 — DSP Extraction Approach & Its Failure</h2>
+
+  <p>To address the sync word risk, a full DSP pipeline was proposed to extract the sync word from raw I/Q data before configuring the LR1121. The mathematical reasoning was as follows:</p>
+
+  <h3 class="section-title">The Dechirp → FFT Technique</h3>
+  <p>In LoRa, the sync word is encoded in the preamble as frequency offsets in two dedicated symbols (SW1 and SW2). The encoding is:</p>
+
+  <pre class="code-block"><code><span class="cmt">// Sync word 0x12:</span>
+SW1 frequency offset = (0x12 >> 4) << 3  = 0x1 << 3 = 8 bins
+SW2 frequency offset = (0x12 & 0x0F) << 3 = 0x2 << 3 = 16 bins
+
+<span class="cmt">// Dechirp operation: multiply by conjugate of reference chirp</span>
+<span class="cmt">// → converts frequency-swept signal to stationary tone</span>
+<span class="cmt">// → FFT peak bin encodes the frequency offset</span>
+<span class="cmt">// → reverse the nibble encoding to recover sync word</span></code></pre>
+
+  <p>The proposed Python function <code>extract_lora_sync_word()</code> implemented this pipeline: detect preamble → skip N symbols → dechirp SW1 and SW2 → FFT → read peak bins → decode nibbles → return sync word value.</p>
+
+  <div class="callout callout-error">
+    <div class="callout-label">Fatal Strategic Flaw</div>
+    <p>The entire DSP pipeline was mathematically valid but solving a fake problem. The ELRS physical sync word is a hardcoded constant: <code>0x12</code> (the Semtech "private network" sync word). It is not derived from the pilot's binding phrase. It is in <code>SX126XDriver.cpp</code> in the public ELRS GitHub repository. The DSP extraction script was engineering effort aimed at a problem that did not exist.</p>
+  </div>
+
+  <div class="callout callout-error">
+    <div class="callout-label">Code-Level Gap: Missing CFO Correction</div>
+    <p>Even ignoring the strategic error, the Python implementation had a mathematical gap. The dechirp operation assumes the signal is at 0 Hz baseband. In reality, if the SDR is tuned to 915 MHz and the signal is on 916.3 MHz, there is a 1.3 MHz carrier frequency offset baked into the I/Q samples. Dechirping without first mixing down to baseband produces a corrupted FFT peak — the bin encodes the sync word nibble <em>plus</em> the CFO offset, giving garbage output.</p>
+  </div>
+</div>
+
+
+<!-- ══ CHAPTER 6 ══════════════════════════════════════════════════════════════ -->
+<div class="chapter" id="ch6">
+  <div class="chapter-marker">Chapter 06</div>
+  <h2 class="chapter-title">External Review — Three Corrections</h2>
+
+  <p>An external review of the V2 architecture identified three issues. Each was evaluated and a verdict reached.</p>
+
+  <div class="decision">
+    <div class="decision-header">
+      <span>Review Claim 1 — Sync Word is Static</span>
+      <span class="badge badge-right">CORRECT</span>
+    </div>
+    <div class="decision-body">
+      <div class="decision-row">
+        <div class="decision-key">Claim</div>
+        <div class="decision-val">The physical LoRa sync word in ELRS is always <code>0x12</code>. It is a public constant. No DSP extraction needed.</div>
+      </div>
+      <div class="decision-row">
+        <div class="decision-key">Verdict</div>
+        <div class="decision-val">Confirmed. The V2 DSP pipeline was engineering overhead targeting a known constant. Entire sync word extraction section removed from architecture.</div>
+      </div>
+      <div class="decision-row">
+        <div class="decision-key">Clarification</div>
+        <div class="decision-val">Review correctly distinguished the physical sync word (0x12 — tells hardware "this is a LoRa packet") from the ELRS UID (the actual cryptographic seed derived from the binding phrase that dictates the FHSS sequence). These are entirely different things serving entirely different functions.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="decision">
+    <div class="decision-header">
+      <span>Review Claim 2 — CFO Problem in Python Code</span>
+      <span class="badge badge-right">CORRECT</span>
+    </div>
+    <div class="decision-body">
+      <div class="decision-row">
+        <div class="decision-key">Claim</div>
+        <div class="decision-val">The <code>extract_lora_sync_word()</code> function had an implicit baseband assumption. Without CFO correction, FFT peaks give garbage on real SDR hardware.</div>
+      </div>
+      <div class="decision-row">
+        <div class="decision-key">Verdict</div>
+        <div class="decision-val">Confirmed. The fix requires channelization: mix the captured IQ down to baseband before dechirping. Added to the SDR characterization script as standard preprocessing.</div>
+      </div>
+      <div class="decision-row">
+        <div class="decision-key">Action</div>
+        <div class="decision-val">CFO correction step added to <code>sdr_characterize.py</code>. DSP sync word extraction function removed entirely as it targeted a static value.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="decision">
+    <div class="decision-header">
+      <span>Review Claim 3 — FHSS is the Real Problem</span>
+      <span class="badge badge-right">CORRECT — Critical</span>
+    </div>
+    <div class="decision-body">
+      <div class="decision-row">
+        <div class="decision-key">Claim</div>
+        <div class="decision-val">ELRS hops across ~13 channels spanning 902–928 MHz. The hop sequence is seeded by the pilot's UID. An LR1121 locked to a single fixed channel catches only ~1 in 13 packets.</div>
+      </div>
+      <div class="decision-row">
+        <div class="decision-key">Verdict</div>
+        <div class="decision-val">This was entirely absent from V1 and V2. The most critical architectural gap identified in the entire design process.</div>
+      </div>
+      <div class="decision-row">
+        <div class="decision-key">Solution Path</div>
+        <div class="decision-val">The FHSS sequence is seeded by the pilot's UID. ELRS periodically broadcasts a SYNC packet (Type 0x01) containing the UID in cleartext. Capture one SYNC packet → extract UID → reconstruct the entire hop table → lock on.</div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="section-title">Where the Review Oversimplified</h3>
+  <p>The review was largely correct, but it understated two things:</p>
+
+  <p><strong>"Just sit on one channel and wait"</strong> — technically correct but glosses over the timing challenge. At F500, the drone hops every 2ms. The ESP32 must process the SYNC packet, extract the UID, compute the full PRNG table, and start synchronized hopping within that window. This is a real-time constraint that needed explicit design.</p>
+
+  <p><strong>"Feed the UID into the ELRS PRNG"</strong> — understates the specificity required. The PRNG is a seeded Fisher-Yates shuffle using a specific LCG with published constants. Using a generic random number generator produces the wrong hop sequence.</p>
+</div>
+
+
+<!-- ══ CHAPTER 7 ══════════════════════════════════════════════════════════════ -->
+<div class="chapter" id="ch7">
+  <div class="chapter-marker">Chapter 07</div>
+  <h2 class="chapter-title">V3 — Reforged Architecture</h2>
+
+  <p>Incorporating all three corrections, the architecture was fundamentally restructured. The central insight driving V3 was: stop focusing on the physical layer preamble (sync word extraction) and attack the payload layer (SYNC packet UID extraction).</p>
+
+  <div class="arch-box">
+<span class="arch-phase">Phase 0</span> — PASSIVE CHARACTERIZE (SDR, one-time)
+<span class="arch-arrow">         </span> Measure chirp duration → SF
+<span class="arch-arrow">         </span> BW = 500 kHz (fixed), SyncWord = 0x12 (constant)
+<span class="arch-arrow">         ↓</span>
+<span class="arch-phase">Phase 1</span> — THE NET (LR1121 on fixed channel)
+<span class="arch-arrow">         </span> BW=500kHz, SF=measured, SyncWord=0x12, continuous RX
+<span class="arch-arrow">         </span> Wait for FHSS to cross this channel
+<span class="arch-arrow">         </span> On packet → CRC8 validate → check Type == 0x01 (SYNC)
+<span class="arch-arrow">         </span> Extract UID bytes
+<span class="arch-arrow">         ↓</span>
+<span class="arch-phase">Phase 2</span> — PRNG LOCK-ON
+<span class="arch-arrow">         </span> Feed UID into ELRS Fisher-Yates LCG algorithm
+<span class="arch-arrow">         </span> Generate full hop table
+<span class="arch-arrow">         </span> Hop in sync with LR1121
+<span class="arch-arrow">         ↓</span>
+<span class="arch-phase">Phase 3</span> — DECODE
+<span class="arch-arrow">         </span> Unpack 16 × 11-bit RC channels
+<span class="arch-arrow">         </span> Map to throttle, roll, pitch, yaw, arm state</div>
+
+  <div class="callout callout-insight">
+    <div class="callout-label">The Remaining Hand-Wave</div>
+    <p>V3 acknowledged but did not fully solve the real-time timing constraint in Phase 2. The note "ESP32 needs to complete all processing within the next packet interval" was correct but the implementation was not specified. This was addressed in the next iteration.</p>
+  </div>
+
+  <h3 class="section-title">Changelog: V1 → V3</h3>
+  <div class="diff">
+    <div class="diff-header">architecture_changelog.diff — V1 → V3</div>
+    <div class="diff-line removed"><span class="diff-sign">−</span><span>Phase 0: DSP pipeline to extract sync word from I/Q</span></div>
+    <div class="diff-line removed"><span class="diff-sign">−</span><span>Phase 0: extract_lora_sync_word() Python function</span></div>
+    <div class="diff-line added"><span class="diff-sign">+</span><span>Phase 0: SDR characterization for SF only (sync word = 0x12 hardcoded)</span></div>
+    <div class="diff-line added"><span class="diff-sign">+</span><span>Phase 0: CFO correction (channelization) before any I/Q math</span></div>
+    <div class="diff-line added"><span class="diff-sign">+</span><span>Phase 1: CRC8/CCITT validation before payload inspection</span></div>
+    <div class="diff-line added"><span class="diff-sign">+</span><span>Phase 1: SYNC packet hunting (Type == 0x01) as UID acquisition</span></div>
+    <div class="diff-line added"><span class="diff-sign">+</span><span>Phase 2: ELRS PRNG lock-on (Fisher-Yates with specific LCG constants)</span></div>
+    <div class="diff-line context"><span class="diff-sign"> </span><span>SF measurement via SDR retained (chirp duration → symbol time)</span></div>
+  </div>
+</div>
+
+
+<!-- ══ CHAPTER 8 ══════════════════════════════════════════════════════════════ -->
+<div class="chapter" id="ch8">
+  <div class="chapter-marker">Chapter 08</div>
+  <h2 class="chapter-title">The Timing Trap — Final 5%</h2>
+
+  <p>The V3 architecture was mathematically and logically sound but existed in a vacuum. The real-time constraint was identified as the remaining unsolved problem.</p>
+
+  <h3 class="section-title">The Hard Numbers</h3>
+  <p>At F500 (the most common high-performance mode), ELRS transmits 500 packets per second. The drone hops to a new frequency every <strong>2 milliseconds</strong> (2000 microseconds). Every stage of processing — interrupt response, SPI read, CRC check, PRNG computation, radio retune — must complete within this window or the interceptor permanently loses synchronisation.</p>
+
+  <table class="data-table">
+    <tr><th>Runtime</th><th>ISR/Poll Overhead</th><th>SPI at 1 MHz</th><th>CRC + Parse</th><th>PRNG + Tune</th><th>Total</th><th>F500 Window</th><th>Result</th></tr>
+    <tr><td>MicroPython</td><td>~2000 µs (GC jitter)</td><td>64 µs</td><td>~300 µs</td><td>~600 µs</td><td>~2964 µs</td><td>2000 µs</td><td class="cl-removed">MISS</td></tr>
+    <tr><td>Arduino C++</td><td>~180 µs</td><td>64 µs</td><td>~80 µs</td><td>~120 µs</td><td>~444 µs</td><td>2000 µs</td><td class="cl-changed">MARGINAL</td></tr>
+    <tr><td>FreeRTOS + C</td><td>~8 µs</td><td>4 µs @16MHz</td><td>~20 µs</td><td>~40 µs</td><td>~72 µs</td><td>2000 µs</td><td class="cl-added">LOCKED</td></tr>
+  </table>
+
+  <h3 class="section-title">Three Hardware-Level Requirements</h3>
+
+  <p><strong>Hardware interrupts, not polling.</strong> The LR1121's DIO1 pin must be routed directly to an ESP32 GPIO with a rising-edge interrupt. The exact microsecond the hardware preamble detector matches the sync word, the ISR fires. Polling burns cycles and introduces variable latency.</p>
+
+  <p><strong>SPI bus at maximum rated speed.</strong> Reading 8 bytes of payload over SPI at 1 MHz takes ~64 µs. At 16 MHz, the same operation takes ~4 µs. At F500 where the total budget is 2000 µs, SPI speed alone can consume 3.2% of the window at slow settings.</p>
+
+  <p><strong>Hardware timer as time anchor.</strong> The moment DIO1 fires, the ESP32's hardware microsecond timer value is captured as <code>t_anchor = 0</code>. Every subsequent hop is computed as a strict microsecond offset from this anchor — never incrementally, which would accumulate drift. This is the synchronisation backbone.</p>
+
+  <div class="callout callout-correct">
+    <div class="callout-label">The Key Principle</div>
+    <p>The mathematical extraction of the UID is trivial. The actual engineering bottleneck is the 2ms hop interval. FreeRTOS + ISR + high-speed SPI reduces total processing latency to ~72 µs — leaving 96.4% of the window as margin. MicroPython fails before the PRNG even runs.</p>
+  </div>
+</div>
+
+
+<!-- ══ CHAPTER 9 ══════════════════════════════════════════════════════════════ -->
+<div class="chapter" id="ch9">
+  <div class="chapter-marker">Chapter 09</div>
+  <h2 class="chapter-title">Closing Gaps — Four Missing Pieces</h2>
+
+  <p>A completion audit identified four remaining gaps between the V3 architecture and a deployable system.</p>
+
+  <h3 class="section-title">Gap 1: Payload Whitening</h3>
+  <p>ELRS applies LFSR whitening to the payload before transmission. Whitening is not encryption — it is an RF physics requirement. Long runs of identical bits cause hardware clock drift and DC bias in receivers. XORing the payload against an LFSR output guarantees a statistically balanced bitstream of 1s and 0s.</p>
+
+  <div class="callout callout-error">
+    <div class="callout-label">Why This Is Critical</div>
+    <p>CRC is computed on the <em>whitened</em> payload. A packet can pass CRC with the whitening applied, but the channel values will be nonsense until the whitening is reversed. The dewhiten step must run after CRC validation and before channel unpacking. Skipping it produces garbage RC channel values with no visible error signal.</p>
+  </div>
+
+  <p>The LFSR is seeded with <code>uid[0] ^ uid[3]</code> and advances with polynomial <code>0x69</code>. The dewhiten operation simply replays the LFSR and XORs each payload byte:</p>
+
+  <pre class="code-block"><code><span class="ty">uint8_t</span> lfsr = uid[<span class="num">0</span>] ^ uid[<span class="num">3</span>];
+<span class="kw">for</span> (<span class="ty">int</span> i = <span class="num">0</span>; i &lt; len; i++) {
+    payload[i] ^= lfsr;
+    lfsr = (lfsr >> <span class="num">1</span>) ^ (<span class="num">0x69</span> * (lfsr & <span class="num">1</span>)); <span class="cmt">// ELRS LFSR poly</span>
+}</code></pre>
+
+  <h3 class="section-title">Gap 2: The Missing 4th UID Byte</h3>
+  <p>The SYNC packet contains only 3 of the 4 UID bytes needed to seed the LCG. The seed construction is:</p>
+
+  <pre class="code-block"><code>seed = uid[<span class="num">0</span>] | uid[<span class="num">1</span>]&lt;&lt;<span class="num">8</span> | uid[<span class="num">2</span>]&lt;&lt;<span class="num">16</span> | uid[<span class="num">3</span>]&lt;&lt;<span class="num">24</span></code></pre>
+
+  <p>With <code>uid[3]</code> unknown, there are 256 possible seeds. The solution is a brute force loop: iterate <code>uid[3]</code> from <code>0x00</code> to <code>0xFF</code>, generate the hop table for each candidate, tune the LR1121 to the predicted next-hop frequency, and listen for one hop interval. A CRC-passing RC data packet on that frequency confirms the correct seed.</p>
+
+  <p>Running 256 Fisher-Yates shuffles on ESP32 at 240 MHz takes under 1 ms. Average resolution time is ~128 hop intervals — roughly 256 ms at F500. This is fast enough to be imperceptible in a deployed system.</p>
+
+  <h3 class="section-title">Gap 3: OTA Version Mismatch</h3>
+  <p>ELRS v3.x (current) uses OTA v2, which moved the UID byte offset within the SYNC packet from byte 2 (OTA v1) to byte 3 (OTA v2). Hardcoding v1 offsets against v3.x hardware extracts the wrong 3 bytes. All 256 brute force attempts then fail silently — the system produces no output and no error.</p>
+
+  <table class="data-table">
+    <tr><th>OTA Version</th><th>ELRS Version</th><th>UID Start Byte</th></tr>
+    <tr><td>v1</td><td>ELRS &lt; 3.x</td><td>byte 2</td></tr>
+    <tr><td>v2</td><td>ELRS ≥ 3.x (current)</td><td>byte 3</td></tr>
+  </table>
+
+  <p>The solution is to dynamically detect OTA version from the packet header before extracting the UID. OTA version is encoded in bits [7:6] of the header byte and read at runtime rather than hardcoded.</p>
+
+  <h3 class="section-title">Gap 4: Re-Sync on Packet Loss</h3>
+  <p>A real RF environment has interference, physical obstacles, and occasional bursts of noise. Without a recovery strategy, a single missed hop permanently desynchronises the interceptor — it waits for a packet on a frequency the drone has already left.</p>
+
+  <p>The solution is <strong>dead-reckoning</strong>: if DIO1 does not fire within the 2ms window, the ESP32 advances the hop index and timer anchor anyway, assuming the drone hopped normally. After <code>MAX_MISSED_PACKETS</code> consecutive misses, the system falls back to Phase 1 (SYNC hunting mode) and re-acquires.</p>
+
+  <pre class="code-block"><code><span class="kw">if</span> (missed_count &gt; MAX_MISSED_PACKETS) {
+    state = STATE_HUNTING;      <span class="cmt">// Phase 1 fallback</span>
+    missed_count = <span class="num">0</span>;
+} <span class="kw">else</span> {
+    hop_index = (hop_index + <span class="num">1</span>) % N_FREQS;
+    t_anchor  += HOP_INTERVAL_US;   <span class="cmt">// advance anchor, not reset</span>
+}</code></pre>
+</div>
+
+
+<!-- ══ CHAPTER 10 ══════════════════════════════════════════════════════════════ -->
+<div class="chapter" id="ch10">
+  <div class="chapter-marker">Chapter 10</div>
+  <h2 class="chapter-title">Final Architecture & Decision Record</h2>
+
+  <p>The complete, deployment-ready architecture after all iterations, reviews, and corrections:</p>
+
+  <div class="arch-box">
+<span class="arch-phase">PHASE 0</span> — PASSIVE CHARACTERIZE  <span class="arch-note">(SDR on laptop, one-time)</span>
+<span class="arch-arrow">│</span>  Tune RTL-SDR to 902–928 MHz band
+<span class="arch-arrow">│</span>  Apply CFO correction: mix signal to baseband before any I/Q math
+<span class="arch-arrow">│</span>  Correlate against reference chirps SF6–SF10
+<span class="arch-arrow">│</span>  Symbol Duration = 2^SF / BW → identifies SF in use
+<span class="arch-arrow">│</span>  BW = 500 kHz  <span class="arch-note">(fixed across all ELRS 900 modes)</span>
+<span class="arch-arrow">│</span>  SyncWord = 0x12  <span class="arch-note">(public constant — ELRS SX126XDriver.cpp)</span>
+<span class="arch-arrow">│</span>
+<span class="arch-phase">PHASE 1</span> — THE NET  <span class="arch-note">(LR1121, FreeRTOS, fixed channel)</span>
+<span class="arch-arrow">│</span>  Program: BW=500kHz, SF=measured, SyncWord=0x12
+<span class="arch-arrow">│</span>  DIO1 → GPIO ISR  <span class="arch-note">(never poll — ISR fires in &lt;10 µs)</span>
+<span class="arch-arrow">│</span>  SPI clocked at 16–18 MHz  <span class="arch-note">(minimize payload drain time)</span>
+<span class="arch-arrow">│</span>  On interrupt: read 8 bytes over SPI
+<span class="arch-arrow">│</span>  CRC8/CCITT validate  <span class="arch-note">(poly 0x07, init 0x00)</span>
+<span class="arch-arrow">│</span>  Read OTA version from header bits [7:6]
+<span class="arch-arrow">│</span>  Select uid_offset: OTA v1 = byte 2, OTA v2 = byte 3
+<span class="arch-arrow">│</span>  Extract uid[0], uid[1], uid[2]  <span class="arch-note">(uid[3] unknown)</span>
+<span class="arch-arrow">│</span>  Discard if Type != 0x01 (SYNC)  <span class="arch-note">(keep waiting)</span>
+<span class="arch-arrow">│</span>
+<span class="arch-phase">PHASE 2</span> — EXPLOIT  <span class="arch-note">(brute force 256 iterations)</span>
+<span class="arch-arrow">│</span>  For uid[3] in 0x00..0xFF:
+<span class="arch-arrow">│</span>    seed = uid[0]|uid[1]&lt;&lt;8|uid[2]&lt;&lt;16|uid[3]&lt;&lt;24
+<span class="arch-arrow">│</span>    Fisher-Yates shuffle with LCG: seed * 2891336453 + 1
+<span class="arch-arrow">│</span>    Tune LR1121 to table[next_hop_index]
+<span class="arch-arrow">│</span>    If CRC-valid RC packet (Type 0x00) received → seed locked
+<span class="arch-arrow">│</span>  Average: ~128 attempts → ~256ms at F500
+<span class="arch-arrow">│</span>
+<span class="arch-phase">PHASE 3</span> — LOCK-ON  <span class="arch-note">(FreeRTOS high-priority task, core 1)</span>
+<span class="arch-arrow">│</span>  t_anchor = hardware µs timer value at SYNC ISR
+<span class="arch-arrow">│</span>  Every HOP_INTERVAL_US: advance index, tune radio, start RX
+<span class="arch-arrow">│</span>  All future hops = t_anchor + (hop_index * HOP_INTERVAL_US)
+<span class="arch-arrow">│</span>  On miss: dead-reckon (advance index + anchor, do not reset)
+<span class="arch-arrow">│</span>  After MAX_MISSED (4): fallback → Phase 1
+<span class="arch-arrow">│</span>
+<span class="arch-phase">PHASE 4</span> — AUTOPSY  <span class="arch-note">(inline decode, called from Phase 3)</span>
+<span class="arch-arrow">   </span>  Dewhiten: LFSR seed=(uid[0]^uid[3]), poly=0x69
+<span class="arch-arrow">   </span>  Unpack 16 × 11-bit channels  <span class="arch-note">(176 bits, little-endian)</span>
+<span class="arch-arrow">   </span>  Map: CH0=Roll, CH1=Pitch, CH2=Throttle, CH3=Yaw, CH4=Arm
+<span class="arch-arrow">   </span>  Active = Armed AND (Throttle &gt; 200 OR any stick &gt; deadband)
+<span class="arch-arrow">   </span>  Output: "ACTIVE | Throttle: 68% | Roll: +12° | ARMED"</div>
+
+  <h3 class="section-title">Complete Decision Record</h3>
+
+  <table class="data-table">
+    <tr><th>#</th><th>Decision</th><th>Outcome</th><th>Reason</th></tr>
+    <tr><td>01</td><td>Target ELRS before Crossfire</td><td class="cl-added">KEPT</td><td>Open source — all constants public</td></tr>
+    <tr><td>02</td><td>Two-tool approach: SDR + chip</td><td class="cl-added">KEPT</td><td>SDR for characterization, chip for real-time decode</td></tr>
+    <tr><td>03</td><td>BW = 500 kHz fixed</td><td class="cl-added">KEPT</td><td>Confirmed across all ELRS 900 modes</td></tr>
+    <tr><td>04</td><td>Measure SF from chirp duration</td><td class="cl-added">KEPT</td><td>Only valid method without prior knowledge</td></tr>
+    <tr><td>05</td><td>DSP sync word extraction pipeline</td><td class="cl-removed">REMOVED</td><td>Sync word = 0x12 (public constant)</td></tr>
+    <tr><td>06</td><td>CFO correction before I/Q math</td><td class="cl-added">ADDED</td><td>Baseband assumption invalid on real SDR hardware</td></tr>
+    <tr><td>07</td><td>CRC8/CCITT validation</td><td class="cl-added">ADDED</td><td>Required before trusting any payload byte</td></tr>
+    <tr><td>08</td><td>SYNC packet as UID acquisition</td><td class="cl-added">ADDED</td><td>FHSS sequence unseeded without UID</td></tr>
+    <tr><td>09</td><td>Dynamic OTA version detection</td><td class="cl-added">ADDED</td><td>Hardcoded v1 offsets break on v3.x hardware</td></tr>
+    <tr><td>10</td><td>Brute force uid[3] (256 guesses)</td><td class="cl-added">ADDED</td><td>SYNC packet yields only 3 of 4 UID bytes</td></tr>
+    <tr><td>11</td><td>Fisher-Yates with specific LCG</td><td class="cl-added">ADDED</td><td>Generic RNG produces wrong hop sequence</td></tr>
+    <tr><td>12</td><td>FreeRTOS + ISR (not polling)</td><td class="cl-added">ADDED</td><td>MicroPython GC jitter exceeds 2ms F500 window</td></tr>
+    <tr><td>13</td><td>SPI at 16–18 MHz</td><td class="cl-added">ADDED</td><td>Minimise payload drain latency</td></tr>
+    <tr><td>14</td><td>Hardware µs timer as anchor</td><td class="cl-added">ADDED</td><td>Prevents cumulative drift across hop sequence</td></tr>
+    <tr><td>15</td><td>Dead-reckoning on packet miss</td><td class="cl-added">ADDED</td><td>Single burst interference must not break session</td></tr>
+    <tr><td>16</td><td>Payload dewhitening before parse</td><td class="cl-added">ADDED</td><td>CRC passes on whitened data; channels are garbage without dewhiten</td></tr>
+    <tr><td>17</td><td>Phase 1 fallback state</td><td class="cl-added">ADDED</td><td>Re-acquires after MAX_MISSED consecutive misses</td></tr>
+  </table>
+
+  <h3 class="section-title">Key Constants — All Sourced from ELRS Public Repository</h3>
+
+  <table class="data-table">
+    <tr><th>Constant</th><th>Value</th><th>Source File</th></tr>
+    <tr><td>Physical sync word</td><td><code>0x12</code></td><td>SX126XDriver.cpp</td></tr>
+    <tr><td>Bandwidth</td><td><code>500 kHz</code></td><td>FHSS.cpp</td></tr>
+    <tr><td>LCG multiplier</td><td><code>2891336453</code></td><td>FHSS.cpp</td></tr>
+    <tr><td>LCG increment</td><td><code>1</code></td><td>FHSS.cpp</td></tr>
+    <tr><td>Whitening LFSR poly</td><td><code>0x69</code></td><td>FHSS.cpp</td></tr>
+    <tr><td>CRC polynomial</td><td><code>0x07</code> (CRC8/CCITT)</td><td>ELRS packet spec</td></tr>
+    <tr><td>SYNC packet type</td><td><code>0x01</code></td><td>OTA packet format</td></tr>
+    <tr><td>RC data packet type</td><td><code>0x00</code></td><td>OTA packet format</td></tr>
+    <tr><td>OTA v2 UID offset</td><td>byte <code>3</code></td><td>ELRS v3.x source</td></tr>
+    <tr><td>Hop channels (US)</td><td><code>13</code></td><td>FHSS.cpp</td></tr>
+    <tr><td>Base frequency (US)</td><td><code>903.5 MHz</code></td><td>FHSS.cpp</td></tr>
+  </table>
+
+  <h3 class="section-title">State Machine</h3>
+  <pre class="code-block"><code>         ┌──────────┐
+  boot → │ HUNTING  │ ←─── fallback after MAX_MISSED consecutive misses
+         └────┬─────┘
+              │  SYNC packet received + CRC pass
+              ▼
+         ┌────────────┐
+         │ EXPLOITING │   brute force uid[3]: 256 × Fisher-Yates
+         └────┬───────┘   avg ~128 attempts = ~256ms at F500
+              │  RC data packet CRC pass (seed confirmed)
+              ▼
+         ┌────────┐
+         │ LOCKED │   synchronized hop → decode → output
+         └────┬───┘
+              │  >MAX_MISSED consecutive misses
+              └──────────────────────────────────────► HUNTING</code></pre>
+</div>
+
+
+<div class="folio">
+  ELRS Interceptor — Engineering Design Record · ExpressLRS 900 MHz · ESP32 + LR1121
+</div>
+
+</div><!-- /page-wrap -->
+</body>
+</html>

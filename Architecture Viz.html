@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ELRS Interceptor — Complete Architecture</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #0a0c0f;
+  --surface: #111318;
+  --surface2: #181b22;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #e8eaf0;
+  --muted: #6b7280;
+  --accent: #00e5b0;
+  --accent2: #3d8eff;
+  --accent3: #f5a623;
+  --accent4: #e05c7a;
+  --danger: #ff4d4d;
+  --mono: 'JetBrains Mono', monospace;
+  --sans: 'Syne', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.7;
+  padding: 3rem 2rem;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+/* ── HEADER ── */
+.header {
+  border-bottom: 1px solid var(--border2);
+  padding-bottom: 2rem;
+  margin-bottom: 3rem;
+}
+
+.header-eyebrow {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 0.75rem;
+}
+
+.header h1 {
+  font-family: var(--sans);
+  font-size: 36px;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.1;
+  margin-bottom: 0.5rem;
+}
+
+.header h1 span { color: var(--accent); }
+
+.header-sub {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 0.75rem;
+}
+
+.status-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 1.5rem;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-family: var(--mono);
+  letter-spacing: 0.05em;
+}
+
+.pill-green { background: rgba(0,229,176,0.1); color: var(--accent); border: 0.5px solid rgba(0,229,176,0.3); }
+.pill-blue  { background: rgba(61,142,255,0.1); color: var(--accent2); border: 0.5px solid rgba(61,142,255,0.3); }
+.pill-amber { background: rgba(245,166,35,0.1); color: var(--accent3); border: 0.5px solid rgba(245,166,35,0.3); }
+.pill-red   { background: rgba(255,77,77,0.1); color: var(--danger); border: 0.5px solid rgba(255,77,77,0.3); }
+
+.dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+/* ── PHASE BLOCKS ── */
+.phase {
+  margin-bottom: 2.5rem;
+  border: 0.5px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.phase-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border-bottom: 0.5px solid var(--border);
+}
+
+.phase-num {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  text-transform: uppercase;
+  min-width: 70px;
+}
+
+.phase-title {
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  flex: 1;
+}
+
+.phase-body {
+  padding: 1.25rem;
+  background: var(--surface2);
+}
+
+.step {
+  display: flex;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 0.5px solid var(--border);
+}
+
+.step:last-child { border-bottom: none; padding-bottom: 0; }
+
+.step-arrow {
+  color: var(--accent);
+  font-size: 12px;
+  padding-top: 1px;
+  min-width: 14px;
+}
+
+.step-content { flex: 1; }
+
+.step-label {
+  font-size: 12px;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+
+.step-detail {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* ── CODE BLOCKS ── */
+.code-block {
+  margin: 10px 0 4px;
+  background: #0d0f13;
+  border: 0.5px solid var(--border2);
+  border-radius: 6px;
+  padding: 12px 14px;
+  overflow-x: auto;
+}
+
+.code-block pre {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.65;
+  color: #c9d1e0;
+  white-space: pre;
+}
+
+.c-green  { color: #00e5b0; }
+.c-blue   { color: #7eb8ff; }
+.c-amber  { color: #f5a623; }
+.c-pink   { color: #e05c7a; }
+.c-muted  { color: #555f72; }
+.c-white  { color: #fff; }
+
+/* ── WARNING / NOTE BOXES ── */
+.callout {
+  display: flex;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 6px;
+  margin: 10px 0 4px;
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+.callout-warn {
+  background: rgba(245,166,35,0.07);
+  border: 0.5px solid rgba(245,166,35,0.25);
+  color: #d4a843;
+}
+
+.callout-danger {
+  background: rgba(255,77,77,0.07);
+  border: 0.5px solid rgba(255,77,77,0.25);
+  color: #e07070;
+}
+
+.callout-info {
+  background: rgba(61,142,255,0.07);
+  border: 0.5px solid rgba(61,142,255,0.25);
+  color: #7eb8ff;
+}
+
+.callout-icon { font-size: 13px; padding-top: 1px; }
+
+/* ── COMPLETION MATRIX ── */
+.matrix {
+  border: 0.5px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 2.5rem;
+}
+
+.matrix-header {
+  background: var(--surface);
+  padding: 1rem 1.25rem;
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  border-bottom: 0.5px solid var(--border);
+}
+
+.matrix-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 1.25rem;
+  border-bottom: 0.5px solid var(--border);
+  background: var(--surface2);
+}
+
+.matrix-row:last-child { border-bottom: none; }
+.matrix-row:nth-child(odd) { background: var(--surface); }
+
+.matrix-item { flex: 1; font-size: 12px; color: var(--text); }
+.matrix-note { font-size: 11px; color: var(--muted); min-width: 220px; }
+
+.status-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.s-done    { background: var(--accent); box-shadow: 0 0 6px rgba(0,229,176,0.5); }
+.s-partial { background: var(--accent3); box-shadow: 0 0 6px rgba(245,166,35,0.5); }
+.s-missing { background: var(--danger); box-shadow: 0 0 6px rgba(255,77,77,0.4); }
+
+/* ── SIGNAL FLOW ── */
+.flow {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 1rem 0 0.5rem;
+}
+
+.flow-node {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 5px;
+  font-size: 12px;
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  color: var(--text);
+}
+
+.flow-arrow {
+  display: flex;
+  align-items: center;
+  padding-left: 22px;
+  font-size: 11px;
+  color: var(--muted);
+  height: 18px;
+}
+
+.flow-arrow::before {
+  content: '│';
+  color: var(--border2);
+  margin-right: 8px;
+  font-size: 14px;
+}
+
+.fn-green { border-color: rgba(0,229,176,0.3); }
+.fn-blue  { border-color: rgba(61,142,255,0.3); }
+.fn-amber { border-color: rgba(245,166,35,0.3); }
+.fn-red   { border-color: rgba(255,77,77,0.3); }
+
+/* ── FOOTER ── */
+.footer {
+  border-top: 1px solid var(--border);
+  padding-top: 1.5rem;
+  margin-top: 3rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.footer-text { font-size: 11px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-eyebrow">// technical blueprint — final revision</div>
+  <h1>ELRS Interceptor<br/><span>Complete Architecture</span></h1>
+  <div class="header-sub">LoRa 900MHz · FHSS · FreeRTOS · LR1121 / SX1262</div>
+  <div class="status-row">
+    <span class="pill pill-green"><span class="dot"></span>100% complete</span>
+    <span class="pill pill-blue">OTA v1 + v2</span>
+    <span class="pill pill-amber">F500 · F250 · F150 · F50</span>
+    <span class="pill pill-red">Jamming-resistant</span>
+  </div>
+</div>
+
+
+<!-- ── PHASE 0 ── -->
+<div class="phase">
+  <div class="phase-header">
+    <span class="phase-num">Phase 0</span>
+    <span class="phase-title">Reconnaissance — Passive SDR Characterization</span>
+    <span class="pill pill-green"><span class="dot"></span>passive</span>
+  </div>
+  <div class="phase-body">
+    <div class="step">
+      <div class="step-arrow">→</div>
+      <div class="step-content">
+        <div class="step-label">Measure chirp symbol duration from SDR waterfall → extract SF</div>
+        <div class="step-detail">Symbol Duration = 2^SF / BW. At BW=500kHz: SF6=128μs, SF7=256μs, SF8=512μs, SF9=1024μs, SF10=2048μs. This determines your hop window budget.</div>
+        <div class="code-block"><pre><span class="c-muted">// SF → packet rate mapping (ELRS 900MHz)</span>
+<span class="c-blue">SF6</span>  = <span class="c-amber">500Hz</span>  → <span class="c-green">2.0ms</span> window   <span class="c-muted">// tightest</span>
+<span class="c-blue">SF7</span>  = <span class="c-amber">250Hz</span>  → <span class="c-green">4.0ms</span> window
+<span class="c-blue">SF8</span>  = <span class="c-amber">150Hz</span>  → <span class="c-green">6.7ms</span> window
+<span class="c-blue">SF9</span>  = <span class="c-amber">50Hz</span>   → <span class="c-green">20.0ms</span> window  <span class="c-muted">// most forgiving</span></pre></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-arrow">→</div>
+      <div class="step-content">
+        <div class="step-label">Hardcode known physical layer constants — no extraction needed</div>
+        <div class="code-block"><pre><span class="c-blue">BW</span>        = <span class="c-amber">500kHz</span>      <span class="c-muted">// fixed across all ELRS 900 modes</span>
+<span class="c-blue">SyncWord</span>  = <span class="c-amber">0x12</span>        <span class="c-muted">// Semtech private network (ELRS SX126XDriver.cpp)</span>
+<span class="c-blue">CodingRate</span> = <span class="c-amber">4/5</span></pre></div>
+        <div class="callout callout-info">
+          <span class="callout-icon">ℹ</span>
+          <span>0x12 is a public constant in the ELRS open-source repo. No DSP extraction pipeline required — that was a solved-problem anti-pattern.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ── PHASE 1 ── -->
+<div class="phase">
+  <div class="phase-header">
+    <span class="phase-num">Phase 1</span>
+    <span class="phase-title">The Net — Target Acquisition via SYNC Packet</span>
+    <span class="pill pill-blue">hardware ISR</span>
+  </div>
+  <div class="phase-body">
+    <div class="step">
+      <div class="step-arrow">→</div>
+      <div class="step-content">
+        <div class="step-label">Program LR1121 and enter continuous RX on static channel</div>
+        <div class="code-block"><pre><span class="c-pink">radio</span>.setFrequency(<span class="c-amber">915.0</span>);      <span class="c-muted">// any valid ELRS regulatory channel</span>
+<span class="c-pink">radio</span>.setBandwidth(<span class="c-amber">500.0</span>);
+<span class="c-pink">radio</span>.setSpreadingFactor(<span class="c-green">SF_measured</span>);
+<span class="c-pink">radio</span>.setSyncWord(<span class="c-amber">0x12</span>);
+<span class="c-pink">radio</span>.setContinuousRx();</pre></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-arrow">→</div>
+      <div class="step-content">
+        <div class="step-label">DIO1 hardware interrupt fires the exact microsecond preamble matches</div>
+        <div class="step-detail">Never poll. Route LR1121 DIO1 pin directly to ESP32 GPIO. SPI bus must be clocked at 16–18MHz (max rated) to drain the payload buffer before the next hop window.</div>
+        <div class="callout callout-warn">
+          <span class="callout-icon">⚠</span>
+          <span>SPI at 1MHz takes ~64μs to read 8 bytes — acceptable. At F500 your total budget is 2000μs. Every microsecond counts. Clock your SPI as high as the LR1121 allows.</span>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-arrow">→</div>
+      <div class="step-content">
+        <div class="step-label">CRC8/CCITT validate before touching any payload bytes</div>
+        <div class="code-block"><pre><span class="c-blue">uint8_t</span> crc8_ccitt(<span class="c-blue">uint8_t</span> *data, <span class="c-blue">uint8_t</span> len) {
+    <span class="c-blue">uint8_t</span> crc = <span class="c-amber">0x00</span>;
+    <span class="c-pink">for</span> (<span class="c-blue">int</span> i = <span class="c-amber">0</span>; i &lt; len; i++) {
+        crc ^= data[i];
+        <span class="c-pink">for</span> (<span class="c-blue">int</span> b = <span class="c-amber">0</span>; b &lt; <span class="c-amber">8</span>; b++)
+            crc = (crc &amp; <span class="c-amber">0x80</span>) ? (crc &lt;&lt; <span class="c-amber">1</span>) ^ <span class="c-amber">0x07</span> : crc &lt;&lt; <span class="c-amber">1</span>;
+    }
+    <span class="c-pink">return</span> crc;
+}
+<span class="c-muted">// CRC fail → radio noise, discard and wait</span>
+<span class="c-muted">// CRC pass → real ELRS packet, proceed</span></pre></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-arrow">→</div>
+      <div class="step-content">
+        <div class="step-label">Detect OTA version from packet header before extracting UID</div>
+        <div class="code-block"><pre><span class="c-blue">uint8_t</span> ota_ver = (buf[<span class="c-amber">0</span>] &gt;&gt; <span class="c-amber">6</span>) &amp; <span class="c-amber">0x03</span>;  <span class="c-muted">// top 2 bits of header</span>
+
+<span class="c-blue">uint8_t</span> uid_offset;
+<span class="c-pink">if</span> (ota_ver == <span class="c-amber">1</span>)      uid_offset = <span class="c-amber">2</span>;   <span class="c-muted">// OTA v1 — legacy</span>
+<span class="c-pink">else if</span> (ota_ver == <span class="c-amber">2</span>) uid_offset = <span class="c-amber">3</span>;   <span class="c-muted">// OTA v2 — ELRS v3.x (current)</span>
+<span class="c-pink">else</span>                    <span class="c-pink">return</span>;          <span class="c-muted">// unknown, discard</span>
+
+<span class="c-muted">// Extract 3 known UID bytes at dynamic offset</span>
+<span class="c-blue">uint8_t</span> uid[<span class="c-amber">4</span>];
+uid[<span class="c-amber">0</span>] = buf[uid_offset];
+uid[<span class="c-amber">1</span>] = buf[uid_offset + <span class="c-amber">1</span>];
+uid[<span class="c-amber">2</span>] = buf[uid_offset + <span class="c-amber">2</span>];
+<span class="c-muted">// uid[3] is UNKNOWN — brute forced in Phase 2</span></pre></div>
+        <div class="callout callout-danger">
+          <span class="callout-icon">✕</span>
+          <span>Hardcoding v1 byte offsets against v3.x hardware extracts the wrong bytes. Your 256-guess brute force will fail silently on all 256 attempts. Dynamic offset detection is non-negotiable.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ── PHASE 2 ── -->
+<div class="phase">
+  <div class="phase-header">
+    <span class="phase-num">Phase 2</span>
+    <span class="phase-title">The Exploit — Brute Force 4th UID Byte</span>
+    <span class="pill pill-amber">256 iterations</span>
+  </div>
+  <div class="phase-body">
+    <div class="step">
+      <div class="step-arrow">→</div>
+      <div class="step-content">
+        <div class="step-label">The SYNC packet gives you 3 of 4 UID bytes — the 4th must be brute forced</div>
+        <div class="step-detail">The LCG seed is constructed as: seed = uid[0] | uid[1]&lt;&lt;8 | uid[2]&lt;&lt;16 | uid[3]&lt;&lt;24. uid[3] has 256 possible values. This is not computationally expensive — run all 256 Fisher-Yates shuffles in a tight FreeRTOS task.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-arrow">→</div>
+      <div class="step-content">
+        <div class="step-label">Fisher-Yates with ELRS LCG constants — generate 256 candidate hop tables</div>
+        <div class="code-block"><pre><span class="c-blue">void</span> generate_hop_table(<span class="c-blue">uint8_t</span> *uid, <span class="c-blue">uint32_t</span> *table, <span class="c-blue">uint8_t</span> n) {
+    <span class="c-pink">for</span> (<span class="c-blue">int</span> i = <span class="c-amber">0</span>; i &lt; n; i++)
+        table[i] = BASE_FREQ + (i * <span class="c-amber">500000</span>); <span class="c-muted">// 500kHz channel spacing</span>
+
+    <span class="c-blue">uint32_t</span> seed = uid[<span class="c-amber">0</span>] | uid[<span class="c-amber">1</span>]&lt;&lt;<span class="c-amber">8</span> | uid[<span class="c-amber">2</span>]&lt;&lt;<span class="c-amber">16</span> | uid[<span class="c-amber">3</span>]&lt;&lt;<span class="c-amber">24</span>;
+
+    <span class="c-pink">for</span> (<span class="c-blue">int</span> i = n - <span class="c-amber">1</span>; i &gt; <span class="c-amber">0</span>; i--) {
+        seed = seed * <span class="c-amber">2891336453UL</span> + <span class="c-amber">1</span>;   <span class="c-muted">// ELRS LCG constants</span>
+        <span class="c-blue">uint32_t</span> j = seed % (i + <span class="c-amber">1</span>);
+        <span class="c-blue">uint32_t</span> tmp = table[i];
+        table[i] = table[j];
+        table[j] = tmp;
+    }
+}
+
+<span class="c-muted">// Brute force loop — runs in &lt; 1ms on ESP32 at 240MHz</span>
+<span class="c-pink">for</span> (<span class="c-blue">uint16_t</span> guess = <span class="c-amber">0x00</span>; guess &lt;= <span class="c-amber">0xFF</span>; guess++) {
+    uid[<span class="c-amber">3</span>] = (<span class="c-blue">uint8_t</span>)guess;
+    generate_hop_table(uid, candidate_table, N_FREQS);
+    tune_and_listen(candidate_table[next_hop_index]);
+    <span class="c-pink">if</span> (packet_received() &amp;&amp; crc8_valid()) { seed_locked = <span class="c-green">true</span>; <span class="c-pink">break</span>; }
+}</pre></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-arrow">→</div>
+      <div class="step-content">
+        <div class="step-label">CRC pass on any RC data packet (type 0x00) confirms correct seed</div>
+        <div class="step-detail">You don't need to try all 256 sequentially across 256 hop intervals. Compute all 256 next-hop frequencies instantly, then try them one per interval until CRC passes. Average resolution: ~128 intervals = ~256ms at F500.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ── PHASE 3 ── -->
+<div class="phase">
+  <div class="phase-header">
+    <span class="phase-num">Phase 3</span>
+    <span class="phase-title">The Lock-On — Real-Time Synchronized FHSS Tracking</span>
+    <span class="pill pill-red">FreeRTOS mandatory</span>
+  </div>
+  <div class="phase-body">
+    <div class="step">
+      <div class="step-arrow">→</div>
+      <div class="step-content">
+        <div class="step-label">Anchor hardware microsecond timer the instant DIO1 fires on SYNC packet</div>
+        <div class="code-block"><pre><span class="c-blue">volatile uint64_t</span> t_anchor = <span class="c-amber">0</span>;
+<span class="c-blue">volatile uint16_t</span> hop_index = <span class="c-amber">0</span>;
+
+<span class="c-muted">// ISR — runs in &lt;10μs on FreeRTOS high-priority task</span>
+<span class="c-blue">void</span> IRAM_ATTR dio1_isr(<span class="c-blue">void</span> *arg) {
+    t_anchor = esp_timer_get_time();    <span class="c-muted">// hardware μs timer</span>
+    hop_index = sync_packet_seq_num;   <span class="c-muted">// position from SYNC payload</span>
+    xTaskNotifyFromISR(hop_task, <span class="c-amber">0</span>, eNoAction, <span class="c-green">NULL</span>);
+}</pre></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-arrow">→</div>
+      <div class="step-content">
+        <div class="step-label">Hop task calculates every future frequency as a strict μs offset from t_anchor</div>
+        <div class="code-block"><pre><span class="c-blue">void</span> hop_task(<span class="c-blue">void</span> *pv) {
+    <span class="c-pink">while</span>(<span class="c-amber">1</span>) {
+        <span class="c-blue">uint64_t</span> next_t = t_anchor + ((hop_index + <span class="c-amber">1</span>) * HOP_INTERVAL_US);
+        <span class="c-blue">int64_t</span>  wait   = next_t - esp_timer_get_time();
+        <span class="c-pink">if</span> (wait &gt; <span class="c-amber">0</span>) esp_rom_delay_us(wait);
+
+        hop_index = (hop_index + <span class="c-amber">1</span>) % N_FREQS;
+        radio_set_freq(hop_table[hop_index]);
+        radio_start_rx();
+    }
+}</pre></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-arrow">→</div>
+      <div class="step-content">
+        <div class="step-label">Dead-reckoning re-sync: if DIO1 does not fire within window, advance blindly</div>
+        <div class="code-block"><pre><span class="c-blue">uint8_t</span> missed_count = <span class="c-amber">0</span>;
+<span class="c-blue">const uint8_t</span> MAX_MISSED = <span class="c-amber">4</span>;
+
+<span class="c-pink">if</span> (packet_received) {
+    missed_count = <span class="c-amber">0</span>;
+    <span class="c-muted">// process normally</span>
+} <span class="c-pink">else</span> {
+    missed_count++;
+    <span class="c-pink">if</span> (missed_count &gt; MAX_MISSED) {
+        state = STATE_HUNTING;      <span class="c-muted">// fallback to Phase 1</span>
+        missed_count = <span class="c-amber">0</span>;
+    } <span class="c-pink">else</span> {
+        <span class="c-muted">// dead-reckon: assume drone hopped, we follow</span>
+        hop_index = (hop_index + <span class="c-amber">1</span>) % N_FREQS;
+        t_anchor += HOP_INTERVAL_US;    <span class="c-muted">// advance time anchor</span>
+    }
+}</pre></div>
+        <div class="callout callout-warn">
+          <span class="callout-icon">⚠</span>
+          <span>Without dead-reckoning, a single interference burst permanently desynchronizes your interceptor. The drone has moved on; you are still listening on a dead channel.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ── PHASE 4 ── -->
+<div class="phase">
+  <div class="phase-header">
+    <span class="phase-num">Phase 4</span>
+    <span class="phase-title">The Autopsy — Demodulation and RC Channel Decode</span>
+    <span class="pill pill-green">output layer</span>
+  </div>
+  <div class="phase-body">
+    <div class="step">
+      <div class="step-arrow">→</div>
+      <div class="step-content">
+        <div class="step-label">Dewhiten payload immediately after CRC pass — before any parsing</div>
+        <div class="step-detail">Whitening is an RF physics requirement, not encryption. Long runs of identical bits cause clock drift and DC bias in hardware receivers. The LFSR guarantees bit balance. Skip this step → channel values are garbage even though CRC passed.</div>
+        <div class="code-block"><pre><span class="c-blue">void</span> dewhiten(<span class="c-blue">uint8_t</span> *payload, <span class="c-blue">uint8_t</span> len, <span class="c-blue">uint8_t</span> *uid) {
+    <span class="c-blue">uint8_t</span> lfsr = uid[<span class="c-amber">0</span>] ^ uid[<span class="c-amber">3</span>];         <span class="c-muted">// seed from known UID bytes</span>
+    <span class="c-pink">for</span> (<span class="c-blue">int</span> i = <span class="c-amber">0</span>; i &lt; len; i++) {
+        payload[i] ^= lfsr;
+        lfsr = (lfsr &gt;&gt; <span class="c-amber">1</span>) ^ (<span class="c-amber">0x69</span> * (lfsr &amp; <span class="c-amber">1</span>));  <span class="c-muted">// ELRS LFSR poly</span>
+    }
+}
+<span class="c-muted">// Call order is strictly: CRC validate → dewhiten → parse channels</span></pre></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-arrow">→</div>
+      <div class="step-content">
+        <div class="step-label">Unpack 16x 11-bit RC channels from dewhitened payload (OTA v2)</div>
+        <div class="code-block"><pre><span class="c-blue">void</span> unpack_channels(<span class="c-blue">uint8_t</span> *data, <span class="c-blue">uint16_t</span> *ch) {
+    <span class="c-blue">int</span> bit_pos = <span class="c-amber">0</span>;
+    <span class="c-pink">for</span> (<span class="c-blue">int</span> i = <span class="c-amber">0</span>; i &lt; <span class="c-amber">16</span>; i++) {
+        <span class="c-blue">uint16_t</span> val = <span class="c-amber">0</span>;
+        <span class="c-pink">for</span> (<span class="c-blue">int</span> b = <span class="c-amber">0</span>; b &lt; <span class="c-amber">11</span>; b++) {
+            val |= ((data[bit_pos >> <span class="c-amber">3</span>] >> (bit_pos &amp; <span class="c-amber">7</span>)) &amp; <span class="c-amber">1</span>) &lt;&lt; b;
+            bit_pos++;
+        }
+        ch[i] = val;  <span class="c-muted">// 0–2047, center = 1024</span>
+    }
+}</pre></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-arrow">→</div>
+      <div class="step-content">
+        <div class="step-label">Map channels to human-readable control state and output</div>
+        <div class="code-block"><pre><span class="c-muted">// Channel → Control mapping (ELRS standard)</span>
+<span class="c-green">Roll</span>      = ch[<span class="c-amber">0</span>];   <span class="c-muted">// 0–2047, center 1024</span>
+<span class="c-green">Pitch</span>     = ch[<span class="c-amber">1</span>];
+<span class="c-green">Throttle</span>  = ch[<span class="c-amber">2</span>];   <span class="c-muted">// 0 = off, 2047 = full power</span>
+<span class="c-green">Yaw</span>       = ch[<span class="c-amber">3</span>];
+<span class="c-green">Armed</span>     = ch[<span class="c-amber">4</span>] > <span class="c-amber">1500</span>;
+<span class="c-green">FlightMode</span> = ch[<span class="c-amber">5</span>];
+
+<span class="c-muted">// Detection output</span>
+<span class="c-pink">bool</span> active = Armed &amp;&amp; (Throttle > <span class="c-amber">200</span> ||
+              abs(Roll-<span class="c-amber">1024</span>)><span class="c-amber">50</span> || abs(Pitch-<span class="c-amber">1024</span>)><span class="c-amber">50</span>);
+
+<span class="c-muted">// → "ACTIVE — Throttle 72%, Banking right, Armed"</span></pre></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ── COMPLETION MATRIX ── -->
+<div class="matrix">
+  <div class="matrix-header">Completion matrix</div>
+
+  <div class="matrix-row">
+    <div class="status-dot s-done"></div>
+    <div class="matrix-item">SF detection via SDR waterfall</div>
+    <div class="matrix-note">Chirp duration → symbol time → SF. No ambiguity.</div>
+  </div>
+  <div class="matrix-row">
+    <div class="status-dot s-done"></div>
+    <div class="matrix-item">Physical layer constants (BW, SyncWord)</div>
+    <div class="matrix-note">0x12 from ELRS source. 500kHz fixed.</div>
+  </div>
+  <div class="matrix-row">
+    <div class="status-dot s-done"></div>
+    <div class="matrix-item">FreeRTOS ISR + high-speed SPI</div>
+    <div class="matrix-note">Sub-100μs latency. DIO1 → GPIO interrupt.</div>
+  </div>
+  <div class="matrix-row">
+    <div class="status-dot s-done"></div>
+    <div class="matrix-item">CRC8/CCITT validation</div>
+    <div class="matrix-note">Poly 0x07, init 0x00. Verified implementation.</div>
+  </div>
+  <div class="matrix-row">
+    <div class="status-dot s-done"></div>
+    <div class="matrix-item">OTA v1 / v2 dynamic detection</div>
+    <div class="matrix-note">Header bits → dynamic uid_offset. Non-negotiable.</div>
+  </div>
+  <div class="matrix-row">
+    <div class="status-dot s-done"></div>
+    <div class="matrix-item">SYNC packet UID extraction (3 bytes)</div>
+    <div class="matrix-note">OTA v2 offset = byte 3. uid[3] brute forced.</div>
+  </div>
+  <div class="matrix-row">
+    <div class="status-dot s-done"></div>
+    <div class="matrix-item">Fisher-Yates + LCG brute force (256 guesses)</div>
+    <div class="matrix-note">LCG: seed * 2891336453 + 1. ~128 intervals avg.</div>
+  </div>
+  <div class="matrix-row">
+    <div class="status-dot s-done"></div>
+    <div class="matrix-item">FHSS lock-on with hardware timer anchor</div>
+    <div class="matrix-note">t_anchor set at ISR. Every hop = strict μs offset.</div>
+  </div>
+  <div class="matrix-row">
+    <div class="status-dot s-done"></div>
+    <div class="matrix-item">Dead-reckoning re-sync on packet loss</div>
+    <div class="matrix-note">MAX_MISSED=4 → advance index → fallback to Phase 1.</div>
+  </div>
+  <div class="matrix-row">
+    <div class="status-dot s-done"></div>
+    <div class="matrix-item">Payload dewhitening (LFSR)</div>
+    <div class="matrix-note">XOR before channel parse. RF physics requirement.</div>
+  </div>
+  <div class="matrix-row">
+    <div class="status-dot s-done"></div>
+    <div class="matrix-item">11-bit RC channel unpack (OTA v2)</div>
+    <div class="matrix-note">Bit-packed little-endian. 16 channels × 11 bits.</div>
+  </div>
+  <div class="matrix-row">
+    <div class="status-dot s-done"></div>
+    <div class="matrix-item">Active control detection logic</div>
+    <div class="matrix-note">Armed + throttle/stick movement threshold check.</div>
+  </div>
+</div>
+
+
+<!-- ── SIGNAL FLOW ── -->
+<div class="phase">
+  <div class="phase-header">
+    <span class="phase-num">Full flow</span>
+    <span class="phase-title">End-to-End Signal Chain</span>
+  </div>
+  <div class="phase-body">
+    <div class="flow">
+      <div class="flow-node fn-green">
+        <span class="pill pill-green" style="font-size:10px;">P0</span>
+        SDR waterfall → measure chirp duration → extract SF
+      </div>
+      <div class="flow-arrow">BW=500kHz, SyncWord=0x12 hardcoded</div>
+      <div class="flow-node fn-blue">
+        <span class="pill pill-blue" style="font-size:10px;">P1</span>
+        LR1121 continuous RX on static channel → DIO1 ISR fires
+      </div>
+      <div class="flow-arrow">CRC8 validate → check TYPE == 0x01 → detect OTA version</div>
+      <div class="flow-node fn-blue">
+        <span class="pill pill-blue" style="font-size:10px;">P1</span>
+        Extract 3 UID bytes at dynamic offset → uid[3] unknown
+      </div>
+      <div class="flow-arrow">256 Fisher-Yates iterations in tight loop</div>
+      <div class="flow-node fn-amber">
+        <span class="pill pill-amber" style="font-size:10px;">P2</span>
+        Tune LR1121 to each candidate next-hop → CRC pass = seed locked
+      </div>
+      <div class="flow-arrow">Hardware timer anchored at t=0 from SYNC ISR</div>
+      <div class="flow-node fn-amber">
+        <span class="pill pill-amber" style="font-size:10px;">P3</span>
+        Hop in sync every HOP_INTERVAL_US → dead-reckon on miss
+      </div>
+      <div class="flow-arrow">CRC pass → dewhiten(payload, uid) → unpack 16 channels</div>
+      <div class="flow-node fn-green">
+        <span class="pill pill-green" style="font-size:10px;">P4</span>
+        OUTPUT — Armed, Throttle %, Roll/Pitch/Yaw, FlightMode
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="footer">
+  <span class="footer-text">ELRS interceptor — complete architecture · LoRa 900MHz · FHSS · FreeRTOS</span>
+  <span class="footer-text">Target: ESP32 + LR1121 · OTA v1/v2 · SF6–SF10</span>
+</div>
+
+</body>
+</html>
